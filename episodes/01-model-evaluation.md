@@ -53,6 +53,9 @@ data = util.load_data(util.REGRESSION_COLUMNS)
 X0, X1 = data[x_name], data[y_name]
 util.plot_data(X0, X1)
 ```
+
+![Body mass against flipper length for every penguin](fig/01-model-evaluation/regression-data.png){alt='Scatter plot of body mass against flipper length'}
+
 Each point is one penguin based on its flipper length and body mass.
 Penguins with longer flippers tend to be heavier.
 
@@ -66,6 +69,9 @@ mean_squared_error(X1, X1_naive)
 root_mean_squared_error(X1, X1_naive)
 util.plot_regression_errors(X0, X1, X1_naive)
 ```
+
+![Errors of the line drawn by hand](fig/01-model-evaluation/regression-naive.png){alt='Scatter plot with the hand-drawn line and a red error line for every penguin'}
+
 The mean squared error takes the average of the square of the length of each error line. So, if one error line has length 1, another has length 10, the mean squared error is the average of 1 and 100, so 50.5. Taking the square means punishing one big error more harshly than two small ones. But it is also important for gradient-based optimization.
 
 The number in our example is not very intuitive - One error line has length 1, the other length 10, why does the model have an error of 50.5? The *root mean squared error* is more intuitive here; It removes the quadratic scaling introduced before by taking the root of the mean square error, about 7.1. This is somewhere between 1 and 10, but it is higher than just the average: The big error of 10 is judged more harshly.
@@ -78,6 +84,9 @@ mean_squared_error(X1, X1_linear)
 root_mean_squared_error(X1, X1_linear)
 util.plot_regression_errors(X0, X1, X1_linear)
 ```
+
+![Errors of the linear regression model](fig/01-model-evaluation/regression-linear.png){alt='Scatter plot with the linear regression line and a red error line for every penguin'}
+
 [plots and explaination]
 
 ### Classification: logistic regression and accuracy
