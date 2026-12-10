@@ -28,21 +28,15 @@ Machine learning is typically understood either as unsupervised learning, which 
 
 ## Building and Evaluating Simple Models
 
-In each example we compare a scikit-learn model with a naive model a human could build by looking at a plot. All examples use the iris data set.
+In each example we compare a scikit-learn model with a naive model a human could build by looking at a plot. All examples use the Palmer penguins data set.
 
-### The Iris data set
+### The Palmer penguins data set
 
-In 1932 polymath and statistician Ronald Fisher, known among other things for the term of null hypothesis and the sexy son theory, created the *Iris* data set specifically for the use of statistical methods.
-<figure>
-  <img src=".\fig\01-model-evaluation\Youngronaldfisher2.jpeg" width="250">
-  <figcaption>Ronald Fisher, public domain</figcaption>
-</figure>
+The *Palmer penguins* data set contains measurements of 344 penguins from three islands of the Palmer Archipelago in Antarctica. The data were collected between 2007 and 2009 by Dr. Kristen Gorman and the Palmer Station Long Term Ecological Research program and are published under a CC0 license in the [palmerpenguins](https://allisonhorst.github.io/palmerpenguins/) package.
 
-The *Iris* data set contains measurements of specimen of three different species of the iris flower. Each measurement is a 4-dimensional data point: sepal length and width and petal length and width.
-<figure>
-  <img src=".\fig\01-model-evaluation\Iris_versicolor_3.jpg" width="250">
-  <figcaption>Blue flag flower close-up (Iris versicolor) by Danielle Langlois under CC BY-SA 3.0</figcaption>
-</figure>
+Each row describes one penguin: its species (Adélie, Chinstrap or Gentoo), the island it was observed on, its bill length and bill depth in millimetres, its flipper length in millimetres, its body mass in grams, and its sex.
+
+![The three penguin species in the data set. Artwork by @allison_horst](fig/01-model-evaluation/lter_penguins.png){alt='Drawing of a Chinstrap, a Gentoo and an Adélie penguin' width='400'}
 
 ### Regression: linear regression and loss
 - plot first
@@ -127,7 +121,7 @@ print("naive error:", ((X - X_naive) ** 2).mean())
 
 A research group studies a real life classification task. They create a big data set based on past observations, create a sophisticated scoring system to measure success and try out hundreds of different classification algorithms, each with numerous different configurations. Finally, they select the algorithm and configuration that scores highest. Can they be sure that this is the best method?
 
-There can be multiple problems with this approach, to name a few: 
+There can be multiple problems with this approach, to name a few:
 - The type of data or balance of the data may change in future observations, changing the problem over time: Data becomes *stale*.
 - The method will optimise towards the scoring system and may decouple from the real life expectations: *Reward Hacking* or more generally *Goodhart's law*
 - Indiscriminately testing a large amount of methods against the same benchmark may lead to a type of "overfitting" where the best method is not the best method for the problem but the best method for the data set.
@@ -136,7 +130,7 @@ There can be multiple problems with this approach, to name a few:
 
 - Do gradient descent by hand on a different data set (?)
 - Use another data set?
-- Try different metrics 
+- Try different metrics
 
 :::::::::::::::::::::::: solution
 
