@@ -1,7 +1,9 @@
 ﻿import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 from sklearn.datasets import load_iris
 from matplotlib.colors import ListedColormap
+from pathlib import Path
 from sklearn.metrics import mean_squared_error
 from sklearn.preprocessing import PolynomialFeatures
 
@@ -13,10 +15,22 @@ MOVIE_REVIEW = (
     "being accepted as an equal in English golf society."
 )
 
+# Dataset used in the episodes
+DATA_FILE = Path(__file__).parent.parent / "data" / "penguins.csv"
+REGRESSION_COLUMNS = ["flipper_length_mm", "body_mass_g"]  # x, y
+CLASSIFICATION_COLUMNS = ["bill_length_mm", "bill_depth_mm"]
+CLASS_COLUMN = "species"
+
+
 def load_iris_2d():
     iris = load_iris()
-    X, y = iris.data[:, [0, 2]], iris.target  #sepal length and petal length in cm
+    X, y = iris.data[:, [0, 2]], iris.target  # sepal length and petal length in cm
     return X, y
+
+
+def load_data(columns):
+    data = pd.read_csv(DATA_FILE)
+    return data[columns].dropna()
 
 
 def plot_iris_2d(X, y):
@@ -25,8 +39,8 @@ def plot_iris_2d(X, y):
     plt.axis("equal")
     plt.xlabel("Sepal length (cm)")
     plt.ylabel("Petal length (cm)")
-    plt.xlim([-1, 10.])
-    plt.ylim([-1, 10.])
+    plt.xlim([-1, 10.0])
+    plt.ylim([-1, 10.0])
     plt.show()
 
 
@@ -38,8 +52,8 @@ def plot_regression_errors(x, y, y_pred):
     plt.axis("equal")
     plt.xlabel("Sepal length (cm)")
     plt.ylabel("Petal length (cm)")
-    plt.xlim([-1, 10.])
-    plt.ylim([-1, 10.])
+    plt.xlim([-1, 10.0])
+    plt.ylim([-1, 10.0])
     plt.title(f"MSE = {mean_squared_error(y, y_pred):.3f}")
     plt.legend()
     plt.show()
@@ -67,10 +81,25 @@ def plot_decision_boundaries(X, y, model, pmodel, poly=None, h=0.02):
         ("pmodel (polynomial features)", pmodel.predict(poly.fit_transform(grid))),
     ]
     for ax, (name, Z) in zip(axes, predictions):
-        ax.pcolormesh(xx, yy, np.searchsorted(classes, Z).reshape(xx.shape),
-                      cmap=cmap, alpha=0.3, vmin=0, vmax=len(classes) - 1, shading="auto")
-        ax.scatter(X[:, 0], X[:, 1], c=np.searchsorted(classes, y), cmap=cmap,
-                   vmin=0, vmax=len(classes) - 1, edgecolors="k")
+        ax.pcolormesh(
+            xx,
+            yy,
+            np.searchsorted(classes, Z).reshape(xx.shape),
+            cmap=cmap,
+            alpha=0.3,
+            vmin=0,
+            vmax=len(classes) - 1,
+            shading="auto",
+        )
+        ax.scatter(
+            X[:, 0],
+            X[:, 1],
+            c=np.searchsorted(classes, y),
+            cmap=cmap,
+            vmin=0,
+            vmax=len(classes) - 1,
+            edgecolors="k",
+        )
         ax.set_title(name)
         ax.set_xlabel("Feature 1")
     axes[0].set_ylabel("Feature 2")
@@ -83,8 +112,7 @@ def plot_scaling_comparison(X, X_scaled):
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
     for ax, data, title in zip(axes, (X, X_scaled), ("Unscaled", "Scaled")):
         ax.scatter(data[:, 0], data[:, 1], alpha=0.6)
-        ax.set(xlim=(-7, 7), ylim=(-7, 7), title=title,
-               xlabel="Feature 1", ylabel="Feature 2")
+        ax.set(xlim=(-7, 7), ylim=(-7, 7), title=title, xlabel="Feature 1", ylabel="Feature 2")
         ax.set_aspect("equal")
         ax.grid()
     plt.tight_layout()
