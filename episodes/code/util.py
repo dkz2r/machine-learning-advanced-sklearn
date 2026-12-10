@@ -44,17 +44,23 @@ def plot_iris_2d(X, y):
     plt.show()
 
 
+def plot_data(x, y):
+    plt.scatter(x, y)
+    plt.grid()
+    plt.xlabel(x.name)
+    plt.ylabel(y.name)
+    plt.show()
+
+
 def plot_regression_errors(x, y, y_pred):
+    mse = mean_squared_error(y, y_pred)
     plt.scatter(x, y, label="true value")
     plt.scatter(x, y_pred, label="predicted value")
     plt.vlines(x, y, y_pred, colors="red", label="error", linewidth=1, linestyle="dotted")
     plt.grid()
-    plt.axis("equal")
-    plt.xlabel("Sepal length (cm)")
-    plt.ylabel("Petal length (cm)")
-    plt.xlim([-1, 10.0])
-    plt.ylim([-1, 10.0])
-    plt.title(f"MSE = {mean_squared_error(y, y_pred):.3f}")
+    plt.xlabel(x.name)
+    plt.ylabel(y.name)
+    plt.title(f"MSE = {mse:.0f}, RMSE = {mse ** 0.5:.0f}")
     plt.legend()
     plt.show()
 
