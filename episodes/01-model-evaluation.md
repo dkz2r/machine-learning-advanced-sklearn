@@ -46,19 +46,24 @@ Each row describes one penguin: its species (Adélie, Chinstrap or Gentoo), the 
 - mention that the model optimises for MSE
 ```python
 import util
-from sklearn.metrics import mean_squared_error
 
-X, y = util.load_iris_2d()
-util.plot_iris_2d(X, y)
+x_name, y_name = util.REGRESSION_COLUMNS
+data = util.load_data(util.REGRESSION_COLUMNS)
+
+X0, X1 = data[x_name], data[y_name]
+util.plot_data(X0, X1)
 ```
-This shows data points representing three different species along two axis of data: petal length and sepal length. With this data different models can be constructed. For example: Can a model predict the petal length based on the sepal length?
+Each point is one penguin based on its flipper length and body mass.
+Penguins with longer flippers tend to be heavier.
+
+With this data different models can be constructed. For example: Can a model predict the body mass of a penguin from its flipper length?
 
 ```python
-X0 = X[:, 0]
-X1 = X[:, 1]
+from sklearn.metrics import mean_squared_error, root_mean_squared_error
 
-X1_naive = 2*X0 - 7  # slope and intercept guessed from a scatter plot
+X1_naive = 40*X0 - 3800  # slope and intercept guessed from the scatter plot
 mean_squared_error(X1, X1_naive)
+root_mean_squared_error(X1, X1_naive)
 util.plot_regression_errors(X0, X1, X1_naive)
 ```
 The mean squared error takes the average of the square of the length of each error line. So, if one error line has length 1, another has length 10, the mean squared error is the average of 1 and 100, so 50.5. Taking the square means punishing one big error more harshly than two small ones. But it is also important for gradient-based optimization.
@@ -67,9 +72,10 @@ The number in our example is not very intuitive - One error line has length 1, t
 
 ```python
 from sklearn.linear_model import LinearRegression
-model = LinearRegression().fit(X0.reshape(-1,1), X1.reshape(-1,1))
-X1_linear = model.predict(X0.reshape(-1,1))
+model = LinearRegression().fit(data[[x_name]], X1)
+X1_linear = model.predict(data[[x_name]])
 mean_squared_error(X1, X1_linear)
+root_mean_squared_error(X1, X1_linear)
 util.plot_regression_errors(X0, X1, X1_linear)
 ```
 [plots and explaination]
