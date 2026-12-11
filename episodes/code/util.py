@@ -4,6 +4,7 @@ import pandas as pd
 from sklearn.datasets import load_iris
 from matplotlib.colors import ListedColormap
 from pathlib import Path
+import seaborn as sns
 from sklearn.metrics import mean_squared_error
 from sklearn.preprocessing import PolynomialFeatures
 
@@ -62,6 +63,12 @@ def plot_regression_errors(x, y, y_pred):
     plt.ylabel(y.name)
     plt.title(f"MSE = {mse:.0f}, RMSE = {mse ** 0.5:.0f}")
     plt.legend()
+    plt.show()
+
+
+def plot_classes(x, y, labels):
+    sns.scatterplot(x=x, y=y, hue=labels)
+    plt.grid()
     plt.show()
 
 
