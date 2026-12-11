@@ -154,6 +154,28 @@ There can be multiple problems with this approach, to name a few:
 
 ::::::::::::::::::::::::::::::::::::::::::::::::
 
+::::::::::::::::::::::::::::::::::::: challenge
+
+## Challenge 2: Try a different metric
+
+The mean absolute error is the average length of the error lines, without squaring them.
+Calculate it for the line drawn by hand and for the linear regression model with `mean_absolute_error` from `sklearn.metrics`. Compare the results with the root mean squared error. Why is the root mean squared error larger?
+
+:::::::::::::::::::::::: solution
+
+```python
+from sklearn.metrics import mean_absolute_error
+
+print(mean_absolute_error(X1, X1_naive))
+print(mean_absolute_error(X1, X1_linear))
+```
+
+The mean absolute error is about 338 grams for the line drawn by hand and about 313 grams for the linear regression model. The root mean squared errors are 417 and 393 grams. Squaring gives large errors more weight, so a few penguins that are far from the line raise the root mean squared error more than the mean absolute error.
+
+:::::::::::::::::::::::::::::::::
+
+::::::::::::::::::::::::::::::::::::::::::::::::
+
 ## Figures
 
 
