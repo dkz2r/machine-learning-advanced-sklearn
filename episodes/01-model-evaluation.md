@@ -176,6 +176,56 @@ The mean absolute error is about 338 grams for the line drawn by hand and about 
 
 ::::::::::::::::::::::::::::::::::::::::::::::::
 
+::::::::::::::::::::::::::::::::::::: challenge
+
+## Challenge 3: Read a confusion matrix
+
+A classifier is tested on 1000 samples. This is its confusion matrix:
+
+```
+[[940  10]
+ [ 20  30]]
+```
+The rows are the actual classes, the columns the predicted classes, each in the order negative, positive.
+
+1. Calculate accuracy, precision, recall and the F1 score by hand.
+2. Check your results with the functions from `sklearn.metrics`. These two arrays reproduce the confusion matrix above:
+
+```python
+import numpy as np
+
+actual = np.array([0] * 950 + [1] * 50)
+predicted = np.array([0] * 940 + [1] * 10 + [0] * 20 + [1] * 30)
+```
+
+3. Which of the four numbers would you report, and why?
+
+:::::::::::::::::::::::: solution
+
+By hand:
+
+- accuracy: (940 + 30) / 1000 = 0.97
+- precision: 30 / (30 + 10) = 0.75
+- recall: 30 / (30 + 20) = 0.60
+- F1 score: 2 * 0.75 * 0.60 / (0.75 + 0.60) = 0.67
+
+With scikit-learn:
+
+```python
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+
+print(accuracy_score(actual, predicted))
+print(precision_score(actual, predicted))
+print(recall_score(actual, predicted))
+print(f1_score(actual, predicted))
+```
+
+Only 50 of the 1000 samples are positive, so the accuracy is high even though the classifier misses 20 of the 50 positives. Precision, recall and the F1 score describe how well the positive class is found.
+
+:::::::::::::::::::::::::::::::::
+
+::::::::::::::::::::::::::::::::::::::::::::::::
+
 ## Figures
 
 
