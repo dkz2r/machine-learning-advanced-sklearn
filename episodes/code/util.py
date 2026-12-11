@@ -5,7 +5,7 @@ from sklearn.datasets import load_iris
 from matplotlib.colors import ListedColormap
 from pathlib import Path
 import seaborn as sns
-from sklearn.metrics import mean_squared_error
+from sklearn.metrics import accuracy_score, f1_score, mean_squared_error
 from sklearn.preprocessing import PolynomialFeatures
 
 MODEL_PATH = "JiaqiLee/imdb-finetuned-bert-base-uncased"
@@ -96,6 +96,37 @@ def plot_classification_errors(x, y, actual, predicted, slope=None, intercept=No
     plt.grid()
     plt.xlabel(x.name)
     plt.ylabel(y.name)
+    plt.legend()
+    plt.show()
+
+
+THRESHOLDS = np.linspace(0.01, 0.99, 99)
+
+
+def best_f1_threshold(actual, probability):
+    """Return the threshold with the highest F1 score."""
+    f1 = [f1_score(actual, probability >= threshold) for threshold in THRESHOLDS]
+    return THRESHOLDS[np.argmax(f1)]
+
+
+def plot_threshold_scores(actual, probability, best_threshold=None):
+    """Plot accuracy and F1 score for every threshold; optionally mark one threshold."""
+    accuracy = [accuracy_score(actual, probability >= threshold) for threshold in THRESHOLDS]
+    f1 = [f1_score(actual, probability >= threshold) for threshold in THRESHOLDS]
+
+    plt.plot(THRESHOLDS, accuracy, label="accuracy")
+    plt.plot(THRESHOLDS, f1, label="F1 score")
+    plt.axvline(0.5, color="gray", linestyle="dotted", label="default threshold (0.50)")
+    if best_threshold is not None:
+        plt.axvline(
+            best_threshold,
+            color="black",
+            linestyle="dashed",
+            label=f"highest F1 (threshold {best_threshold:.2f})",
+        )
+    plt.grid()
+    plt.xlabel("threshold")
+    plt.ylabel("score")
     plt.legend()
     plt.show()
 
