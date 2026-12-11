@@ -66,6 +66,40 @@ def plot_regression_errors(x, y, y_pred):
     plt.show()
 
 
+def plot_classification_errors(x, y, actual, predicted, slope=None, intercept=None):
+    outcome = np.select(
+        [actual & predicted, ~actual & predicted, actual & ~predicted],
+        ["true positive", "false positive", "false negative"],
+        default="true negative",
+    )
+    colors = {
+        "true positive": "tab:green",
+        "false positive": "tab:red",
+        "false negative": "tab:orange",
+        "true negative": "lightgray",
+    }
+    for name, color in colors.items():
+        mask = outcome == name
+        plt.scatter(
+            x[mask],
+            y[mask],
+            color=color,
+            edgecolors="black",
+            linewidths=0.3,
+            label=f"{name} ({mask.sum()})",
+        )
+    if slope is not None:
+        ylim = plt.ylim()
+        line_x = np.array([x.min(), x.max()])
+        plt.plot(line_x, slope * line_x + intercept, color="black")
+        plt.ylim(ylim)
+    plt.grid()
+    plt.xlabel(x.name)
+    plt.ylabel(y.name)
+    plt.legend()
+    plt.show()
+
+
 def plot_classes(x, y, labels):
     sns.scatterplot(x=x, y=y, hue=labels)
     plt.grid()
