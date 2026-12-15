@@ -5,6 +5,7 @@ from sklearn.datasets import load_iris
 from matplotlib.colors import ListedColormap
 from pathlib import Path
 import seaborn as sns
+from sklearn.inspection import DecisionBoundaryDisplay
 from sklearn.metrics import accuracy_score, f1_score, mean_squared_error
 from sklearn.preprocessing import PolynomialFeatures
 
@@ -21,6 +22,8 @@ DATA_FILE = Path(__file__).parent.parent / "data" / "penguins.csv"
 REGRESSION_COLUMNS = ["flipper_length_mm", "body_mass_g"]  # x, y
 CLASSIFICATION_COLUMNS = ["bill_length_mm", "bill_depth_mm"]
 CLASS_COLUMN = "species"
+
+THRESHOLDS = np.linspace(0.01, 0.99, 99)
 
 
 def load_iris_2d():
@@ -100,7 +103,28 @@ def plot_classification_errors(x, y, actual, predicted, slope=None, intercept=No
     plt.show()
 
 
-THRESHOLDS = np.linspace(0.01, 0.99, 99)
+def plot_decision_regions(model, features, actual, threshold=0.5, labels=("negative", "positive")):
+    """Shade the regions predicted by `model` and plot the points colored by their
+    actual class."""
+    colors = ["sandybrown", "mediumpurple"]
+
+    display = DecisionBoundaryDisplay.from_estimator(
+        model,
+        features,
+        response_method="predict_proba",
+        plot_method="contourf",
+        levels=[0, threshold, 1],
+        colors=colors,
+        alpha=0.3,
+    )
+
+    x_name, y_name = features.columns
+    points = display.ax_.scatter(
+        features[x_name], features[y_name], c=actual, cmap=ListedColormap(colors), edgecolor="black"
+    )
+
+    display.ax_.legend(points.legend_elements()[0], labels)
+    plt.show()
 
 
 def best_f1_threshold(actual, probability):
