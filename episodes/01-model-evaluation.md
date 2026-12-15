@@ -39,11 +39,7 @@ Each row describes one penguin: its species (Adélie, Chinstrap or Gentoo), the 
 ![The three penguin species in the data set. Artwork by @allison_horst](fig/01-model-evaluation/lter_penguins.png){alt='Drawing of a Chinstrap, a Gentoo and an Adélie penguin' width='400'}
 
 ### Regression: linear regression and loss
-- plot first
-- naive model
-- more than one type of error
-- sklearn model
-- mention that the model optimises for MSE
+
 ```python
 import util
 
