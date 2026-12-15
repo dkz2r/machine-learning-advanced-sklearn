@@ -103,14 +103,31 @@ def plot_classification_errors(x, y, actual, predicted, slope=None, intercept=No
     plt.show()
 
 
-def plot_decision_regions(model, features, actual, threshold=0.5, labels=("negative", "positive")):
+def plot_decision_regions(
+    model,
+    features,
+    actual,
+    threshold=0.5,
+    labels=("negative", "positive"),
+    training_features=None,
+):
     """Shade the regions predicted by `model` and plot the points colored by their
-    actual class."""
+    actual class.
+
+    If `training_features` is given, these points are drawn small and gray, so that
+    only the points in `features` (the test data) stand out.
+    """
+    labels = list(labels)
+    x_name, y_name = features.columns
+
     colors = ["sandybrown", "mediumpurple"]
+    all_features = features
+    if training_features is not None:
+        all_features = pd.concat([features, training_features])
 
     display = DecisionBoundaryDisplay.from_estimator(
         model,
-        features,
+        all_features,
         response_method="predict_proba",
         plot_method="contourf",
         levels=[0, threshold, 1],
@@ -118,12 +135,19 @@ def plot_decision_regions(model, features, actual, threshold=0.5, labels=("negat
         alpha=0.3,
     )
 
-    x_name, y_name = features.columns
+    handles = []
+    if training_features is not None:
+        training_points = display.ax_.scatter(
+            training_features[x_name], training_features[y_name], color="darkgray", s=12
+        )
+        handles = [training_points]
+        labels = labels + ["training data"]
+
     points = display.ax_.scatter(
         features[x_name], features[y_name], c=actual, cmap=ListedColormap(colors), edgecolor="black"
     )
 
-    display.ax_.legend(points.legend_elements()[0], labels)
+    display.ax_.legend(points.legend_elements()[0] + handles, labels)
     plt.show()
 
 
