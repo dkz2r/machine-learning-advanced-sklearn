@@ -139,9 +139,10 @@ accuracy_score(y, model.predict(X))
 accuracy_score(y, naive)
 ```
 
+::::::::::::::::::::::::::::::::::::: callout
 
-### Dimensionality reduction: PCA and reconstruction error
--> Make it callout :::callout
+## Dimensionality reduction: PCA and reconstruction error
+
 ```python
 from sklearn.datasets import load_iris
 from sklearn.decomposition import PCA
@@ -158,6 +159,7 @@ print("PCA error:  ", ((X - X_pca) ** 2).mean())
 print("naive error:", ((X - X_naive) ** 2).mean())
 ```
 
+::::::::::::::::::::::::::::::::::::::::::::::::
 
 
 ::::::::::::::::::::::::::::::::::::: challenge
