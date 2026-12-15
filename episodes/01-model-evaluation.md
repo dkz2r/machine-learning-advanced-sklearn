@@ -62,11 +62,9 @@ Penguins with longer flippers tend to be heavier.
 With this data different models can be constructed. For example: Can a model predict the body mass of a penguin from its flipper length?
 
 ```python
-from sklearn.metrics import mean_squared_error, root_mean_squared_error
+from sklearn.metrics import root_mean_squared_error
 
 X1_naive = 40*X0 - 3800  # slope and intercept guessed from the scatter plot
-mean_squared_error(X1, X1_naive)
-root_mean_squared_error(X1, X1_naive)
 util.plot_regression_errors(X0, X1, X1_naive)
 ```
 
@@ -74,20 +72,56 @@ util.plot_regression_errors(X0, X1, X1_naive)
 
 The mean squared error takes the average of the square of the length of each error line. So, if one error line has length 1, another has length 10, the mean squared error is the average of 1 and 100, so 50.5. Taking the square means punishing one big error more harshly than two small ones. But it is also important for gradient-based optimization.
 
-The number in our example is not very intuitive - One error line has length 1, the other length 10, why does the model have an error of 50.5? The *root mean squared error* is more intuitive here; It removes the quadratic scaling introduced before by taking the root of the mean square error, about 7.1. This is somewhere between 1 and 10, but it is higher than just the average: The big error of 10 is judged more harshly.
+```python
+from sklearn.metrics import mean_squared_error, root_mean_squared_error
+
+print(mean_squared_error(X1, X1_naive))
+```
+
+```output
+174255.99415204677
+```
+
+What do you observe looking at this number?
+
+The number in this small example with two error lines is not very intuitive either - One error line has length 1, the other length 10, why does the model have an error of 50.5? The *root mean squared error* is more intuitive here; it removes the quadratic scaling introduced before by taking the root of the mean square error, about 7.1. This is somewhere between 1 and 10, but it is higher than just the average: The big error of 10 is judged more harshly. We can observe the same thing in our own dataset. Look at how the result gets easier to interpret using root mean squared error:
+
+```python
+print(root_mean_squared_error(X1, X1_naive))
+```
+
+```output
+417.439809016877
+```
+
+Now, instead of guessing the line by ourselves, we can make scikit-learn estimate it.
 
 ```python
 from sklearn.linear_model import LinearRegression
+
 model = LinearRegression().fit(data[[x_name]], X1)
 X1_linear = model.predict(data[[x_name]])
-mean_squared_error(X1, X1_linear)
-root_mean_squared_error(X1, X1_linear)
+```
+
+How large is the error of our model?
+
+```python
+print(root_mean_squared_error(X1, X1_linear))
+```
+
+```output
+393.1236269264685
+```
+
+Let's see the errors on the graph again:
+
+```python
 util.plot_regression_errors(X0, X1, X1_linear)
 ```
 
 ![Errors of the linear regression model](fig/01-model-evaluation/regression-linear.png){alt='Scatter plot with the linear regression line and a red error line for every penguin'}
 
-[plots and explaination]
+So, the model does not draw this line by eye as we do. Instead, `LinearRegression` calculates the slope and intercept of the line that minimizes the MSE. The metric the model optimizes during training is the MSE, but we use the RMSE when reporting the results, since its unit is grams instead of squared grams and it is easier to read.
 
 ### Classification: logistic regression and accuracy
 
