@@ -176,8 +176,6 @@ There can be multiple problems with this approach, to name a few:
 ## Challenge 1: Can you do it?
 
 - Do gradient descent by hand on a different data set (?)
-- Use another data set?
-- Try different metrics
 
 :::::::::::::::::::::::: solution
 
@@ -190,10 +188,42 @@ There can be multiple problems with this approach, to name a few:
 
 ## Challenge 2: Try a different metric
 
-The mean absolute error is the average length of the error lines, without squaring them.
-Calculate it for the line drawn by hand and for the linear regression model with `mean_absolute_error` from `sklearn.metrics`. Compare the results with the root mean squared error. Why is the root mean squared error larger?
+Squaring makes all errors positive, but it also gives more weight to larger errors.
+
+1. How can we prevent positive and negative errors from cancelling each other without squaring them? Using your idea, calculate the mean error for the hand-drawn line (`X1_naive`), as well as for the line drawn by our linear regression model (`X1_linear`).
+
+:::::::::::::::::::::::: hint
+
+scikit-learn has a function for this. The name of the function you should use follows the same pattern as `mean_squared_error`:
+`mean_..._error`.
+
+:::::::::::::::::::::::::::::::::
+
+2. Let's say we have two food delivery apps that predict the delivery time.
+The table below shows the errors for five orders in minutes (+ is late, - is early).
+
+| Order | App A | App B |
+|-------|-------|-------|
+| 1     | +8    | +2    |
+| 2     | -12   | -2    |
+| 3     | +10   | +3    |
+| 4     | -9    | -3    |
+| 5     | +11   | +35   |
+
+The MAE and RMSE values of these errors are:
+
+|      | App A | App B |
+|------|-------|-------|
+| MAE  | 10.0  | 9.0   |
+| RMSE | 10.1  | 15.8  |
+
+Which app would you choose? What might be the reason that the RMSE of App B is much greater than its MAE, while the two metrics are almost equal in App A?
+
 
 :::::::::::::::::::::::: solution
+
+1. We take the absolute value of the errors instead of squaring them. Then we take the
+average of these values. Since all values are positive now, they cannot cancel each other out. This is called the mean absolute error (MAE).
 
 ```python
 from sklearn.metrics import mean_absolute_error
@@ -202,7 +232,17 @@ print(mean_absolute_error(X1, X1_naive))
 print(mean_absolute_error(X1, X1_linear))
 ```
 
-The mean absolute error is about 338 grams for the line drawn by hand and about 313 grams for the linear regression model. The root mean squared errors are 417 and 393 grams. Squaring gives large errors more weight, so a few penguins that are far from the line raise the root mean squared error more than the mean absolute error.
+```output
+337.5438596491228
+313.0018359916963
+```
+
+2. The answer depends on the chosen metric: Based on the MAE, App B is better (9.0 < 10.0), based on the RMSE, App A (10.1 < 15.8) is better. App B's timing is mostly spot on, but one order was 35 minutes late. When we square the errors, this single error grows a lot and pulls the RMSE up. App A's errors are similar to each other, which makes its MAE and RMSE very close to each other.
+
+    So there is no single right answer; it depends on what the large error is. If the 35 minutes were an exceptional problem on the driver's way, we do not want it to decide the whole evaluation, we look at the MAE and choose App B. If it is an error the app makes regularly, or if a long delay is not acceptable for the customers, we look at the RMSE and choose App A.
+
+    In general, the larger the gap between the RMSE and the MAE, the more unevenly the errors
+are distributed.
 
 :::::::::::::::::::::::::::::::::
 
