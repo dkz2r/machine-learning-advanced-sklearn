@@ -64,7 +64,7 @@ def plot_regression_errors(x, y, y_pred):
     plt.grid()
     plt.xlabel(x.name)
     plt.ylabel(y.name)
-    plt.title(f"MSE = {mse:.0f}, RMSE = {mse ** 0.5:.0f}")
+    plt.title(f"MSE = {mse:.3f}, RMSE = {mse ** 0.5:.3f}")
     plt.legend()
     plt.show()
 
