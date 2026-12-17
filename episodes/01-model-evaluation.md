@@ -255,10 +255,18 @@ are distributed.
 A classifier is tested on 1000 samples. This is its confusion matrix:
 
 ```
-[[940  10]
- [ 20  30]]
+[[945   5]
+ [ 35  15]]
 ```
-The rows are the actual classes, the columns the predicted classes, each in the order negative, positive.
+
+Note that scikit-learn's confusion matrix follows this schema:
+
+```
+[[TN  FP]
+ [FN  TP]]
+```
+
+So the rows are the actual classes, the columns the predicted classes, each in the order negative, positive.
 
 1. Calculate accuracy, precision, recall and the F1 score by hand.
 2. Check your results with the functions from `sklearn.metrics`. These two arrays reproduce the confusion matrix above:
@@ -267,21 +275,21 @@ The rows are the actual classes, the columns the predicted classes, each in the 
 import numpy as np
 
 actual = np.array([0] * 950 + [1] * 50)
-predicted = np.array([0] * 940 + [1] * 10 + [0] * 20 + [1] * 30)
+predicted = np.array([0] * 945 + [1] * 5 + [0] * 35 + [1] * 15)
 ```
 
-3. Which of the four numbers would you report, and why?
+3. What do these four values tell you about the model? Which kind of error does it make more often?
 
 :::::::::::::::::::::::: solution
 
-By hand:
+1. By hand:
 
-- accuracy: (940 + 30) / 1000 = 0.97
-- precision: 30 / (30 + 10) = 0.75
-- recall: 30 / (30 + 20) = 0.60
-- F1 score: 2 * 0.75 * 0.60 / (0.75 + 0.60) = 0.67
+- accuracy: (945 + 15) / 1000 = 0.96
+- precision: 15 / (15 + 5) = 0.75
+- recall: 15 / (15 + 35) = 0.30
+- F1 score: 2 * 0.75 * 0.30 / (0.75 + 0.30) = 0.43
 
-With scikit-learn:
+2. With scikit-learn:
 
 ```python
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
@@ -292,7 +300,20 @@ print(recall_score(actual, predicted))
 print(f1_score(actual, predicted))
 ```
 
-Only 50 of the 1000 samples are positive, so the accuracy is high even though the classifier misses 20 of the 50 positives. Precision, recall and the F1 score describe how well the positive class is found.
+```output
+0.96
+0.75
+0.3
+0.42857142857142855
+```
+
+3. Our accuracy is very high (0.96), but the reason for that is that only 50 samples out of 1000 are positive: a model that always says "not positive" would also get an accuracy of 0.95.
+
+   Our precision shows that the model is right 3/4 of the time when it predicts positive.
+
+   The recall is very low (0.30): only 15 out of 50 positives are found, while 35 are missed. So the misclassifications of this model mostly consist of false negatives. The model rarely predicts positive.
+
+   The F1 score (0.43), on the other hand, reflects the imbalance between precision and recall.
 
 :::::::::::::::::::::::::::::::::
 
