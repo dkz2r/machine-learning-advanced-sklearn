@@ -228,13 +228,13 @@ average of these values. Since all values are positive now, they cannot cancel e
 ```python
 from sklearn.metrics import mean_absolute_error
 
-print(mean_absolute_error(X1, X1_naive))
-print(mean_absolute_error(X1, X1_linear))
+print("hand-drawn line:", mean_absolute_error(X1, X1_naive))
+print("linear regression:", mean_absolute_error(X1, X1_linear))
 ```
 
 ```output
-337.5438596491228
-313.0018359916963
+hand-drawn line: 337.5438596491228
+linear regression: 313.0018359916963
 ```
 
 2. The answer depends on the chosen metric: Based on the MAE, App B is better (9.0 < 10.0), based on the RMSE, App A (10.1 < 15.8) is better. App B's timing is mostly spot on, but one order was 35 minutes late. When we square the errors, this single error grows a lot and pulls the RMSE up. App A's errors are similar to each other, which makes its MAE and RMSE very close to each other.
@@ -294,17 +294,17 @@ predicted = np.array([0] * 945 + [1] * 5 + [0] * 35 + [1] * 15)
 ```python
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
 
-print(accuracy_score(actual, predicted))
-print(precision_score(actual, predicted))
-print(recall_score(actual, predicted))
-print(f1_score(actual, predicted))
+print("accuracy:", accuracy_score(actual, predicted))
+print("precision:", precision_score(actual, predicted))
+print("recall:", recall_score(actual, predicted))
+print("f1-score:", f1_score(actual, predicted))
 ```
 
 ```output
-0.96
-0.75
-0.3
-0.42857142857142855
+accuracy: 0.96
+precision: 0.75
+recall: 0.3
+f1-score: 0.42857142857142855
 ```
 
 3. Our accuracy is very high (0.96), but the reason for that is that only 50 samples out of 1000 are positive: a model that always says "not positive" would also get an accuracy of 0.95.
@@ -349,11 +349,11 @@ predicted = model.predict(features)
 
 1. Calculate the root mean squared error and mean absolute error of the regression model. How far off is the model on average when it predicts the petal width?
 
-2. For the classification model, calculate the confusion matrix, accuracy, recall and F1 score. Is the accuracy a good metric to evaluate this model? Why?
+2. For the classification model, calculate the confusion matrix, accuracy, precision, recall and F1 score. Is the accuracy a good metric to evaluate this model? Why?
 
 :::::::::::::::::::::::: hint
 
-All functions you need are in `sklearn.metrics`: `root_mean_squared_error`, `mean_absolute_error`, `confusion_matrix`, `accuracy_score`, `recall_score` and `f1_score`.
+All functions you need are in `sklearn.metrics`: `root_mean_squared_error`, `mean_absolute_error`, `confusion_matrix`, `accuracy_score`, `precision_score`, `recall_score` and `f1_score`.
 
 :::::::::::::::::::::::::::::::::
 
@@ -364,32 +364,34 @@ All functions you need are in `sklearn.metrics`: `root_mean_squared_error`, `mea
 ```python
 from sklearn.metrics import root_mean_squared_error, mean_absolute_error
 
-print(root_mean_squared_error(X1, X1_linear))
-print(mean_absolute_error(X1, X1_linear))
+print("RMSE:", root_mean_squared_error(X1, X1_linear))
+print("MAE:", mean_absolute_error(X1, X1_linear))
 ```
 
 ```output
-0.20510316719883478
-0.15647051371014092
+RMSE: 0.20510316719883478
+MAE: 0.15647051371014092
 ```
 
-2. The accuracy is 0.71, which does not look bad. But only 17 of the 50 versicolor flowers are found and 33 are missed, so the recall is 0.34. The F1 score (0.44) reflects this, while the accuracy does not. A model that never says "versicolor" would also get an accuracy of 100 / 150 = 0.67. So the accuracy alone hides how weak the model is.
+2. The accuracy is 0.71, which does not look bad. But only 17 of the 50 versicolor flowers are found and 33 are missed, so the recall is 0.34. When the model says "versicolor", it is right in 17 of 27 cases, so the precision is 0.63. The F1 score (0.44) reflects this, while the accuracy does not. A model that never says "versicolor" would also get an accuracy of 100 / 150 = 0.67. So the accuracy alone hides how weak the model is.
 
 ```python
-from sklearn.metrics import confusion_matrix, accuracy_score, recall_score, f1_score
+from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score
 
 print(confusion_matrix(actual, predicted))
-print(accuracy_score(actual, predicted))
-print(recall_score(actual, predicted))
-print(f1_score(actual, predicted))
+print("accuracy:", accuracy_score(actual, predicted))
+print("precision:", precision_score(actual, predicted))
+print("recall:", recall_score(actual, predicted))
+print("f1-score:", f1_score(actual, predicted))
 ```
 
 ```output
 [[90 10]
  [33 17]]
-0.7133333333333334
-0.34
-0.44155844155844154
+accuracy: 0.7133333333333334
+precision: 0.6296296296296297
+recall: 0.34
+f1-score: 0.44155844155844154
 ```
 
 :::::::::::::::::::::::::::::::::
