@@ -319,6 +319,83 @@ print(f1_score(actual, predicted))
 
 ::::::::::::::::::::::::::::::::::::::::::::::::
 
+::::::::::::::::::::::::::::::::::::: challenge
+
+## Challenge 4: Evaluate models on another dataset
+
+Repeat the steps we have learned so far, using the iris dataset.
+This dataset consists of 150 flowers of 3 different species: setosa, versicolor and virginica. For each flower, four things are measured: sepal length, sepal width, petal length and petal width, in centimeters.
+
+The code below loads the data and creates two models: one predicts the petal width from the petal length, the other predicts whether the flower is a versicolor.
+
+```python
+from sklearn.datasets import load_iris
+from sklearn.linear_model import LinearRegression, LogisticRegression
+
+iris = load_iris(as_frame=True)
+
+# regression: predict the petal width from the petal length
+X0 = iris.data[["petal length (cm)"]]
+X1 = iris.data["petal width (cm)"]
+X1_linear = LinearRegression().fit(X0, X1).predict(X0)
+
+# classification: is the flower a versicolor?
+features = iris.data[["sepal length (cm)", "sepal width (cm)"]]
+actual = iris.target_names[iris.target] == "versicolor"
+
+model = LogisticRegression().fit(features, actual)
+predicted = model.predict(features)
+```
+
+1. Calculate the root mean squared error and mean absolute error of the regression model. How far off is the model on average when it predicts the petal width?
+
+2. For the classification model, calculate the confusion matrix, accuracy, recall and F1 score. Is the accuracy a good metric to evaluate this model? Why?
+
+:::::::::::::::::::::::: hint
+
+All functions you need are in `sklearn.metrics`: `root_mean_squared_error`, `mean_absolute_error`, `confusion_matrix`, `accuracy_score`, `recall_score` and `f1_score`.
+
+:::::::::::::::::::::::::::::::::
+
+:::::::::::::::::::::::: solution
+
+1. The model is off by about 0.2 cm when it predicts the petal width (0.16 cm based on the MAE). The petal widths are between 0.1 and 2.5 cm, so this is a small error.
+
+```python
+from sklearn.metrics import root_mean_squared_error, mean_absolute_error
+
+print(root_mean_squared_error(X1, X1_linear))
+print(mean_absolute_error(X1, X1_linear))
+```
+
+```output
+0.20510316719883478
+0.15647051371014092
+```
+
+2. The accuracy is 0.71, which does not look bad. But only 17 of the 50 versicolor flowers are found and 33 are missed, so the recall is 0.34. The F1 score (0.44) reflects this, while the accuracy does not. A model that never says "versicolor" would also get an accuracy of 100 / 150 = 0.67. So the accuracy alone hides how weak the model is.
+
+```python
+from sklearn.metrics import confusion_matrix, accuracy_score, recall_score, f1_score
+
+print(confusion_matrix(actual, predicted))
+print(accuracy_score(actual, predicted))
+print(recall_score(actual, predicted))
+print(f1_score(actual, predicted))
+```
+
+```output
+[[90 10]
+ [33 17]]
+0.7133333333333334
+0.34
+0.44155844155844154
+```
+
+:::::::::::::::::::::::::::::::::
+
+::::::::::::::::::::::::::::::::::::::::::::::::
+
 ## Figures
 
 
