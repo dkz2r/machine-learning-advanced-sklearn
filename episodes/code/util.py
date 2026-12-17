@@ -151,6 +151,55 @@ def plot_decision_regions(
     plt.show()
 
 
+def plot_error_sketch(x, y, y_pred, n=15, seed=0):
+    """Plot a few of the data points with the predicted line and mark two errors,
+    one above and one below the line: their length (top) and their square (bottom)."""
+    y_pred = pd.Series(y_pred, index=y.index)
+    sample = x.sample(n, random_state=seed).sort_values().index
+    x, y, y_pred = x[sample], y[sample], y_pred[sample]
+
+    errors = y - y_pred
+    alone = ~x.duplicated(keep=False)  # no other point directly above or below
+
+    rising = y_pred.iloc[-1] > y_pred.iloc[0]  # whether the line goes up or not
+    marked = [errors[alone].idxmax(), errors[alone].idxmin()]  # one above, one below the line
+
+    fig, (top, bottom) = plt.subplots(2, 1, figsize=(7, 8), sharex=True)
+
+    for ax, title in zip((top, bottom), ("error", "squared error")):
+
+        ax.plot(x, y_pred, color="black")
+        ax.scatter(x, y, zorder=3)
+
+        for i in marked:
+            error = abs(errors[i])
+            text = f"{error:.0f}" if ax is top else f"{error:.0f}² = {error ** 2:.0f}"
+            left = (errors[i] > 0) == rising  # the side where there is no line
+
+            ax.plot([x[i], x[i]], [y[i], y_pred[i]], color="red", linestyle="--")
+            ax.annotate(
+                text,
+                (
+                    x[i],
+                    (y[i] + y_pred[i]) / 2,
+                ),  # text should be written in the middle of the red line
+                xytext=(-6 if left else 6, 0),
+                textcoords="offset points",
+                ha="right" if left else "left",
+                va="center",
+                color="red",
+                fontsize=9,
+            )
+        ax.margins(y=0.15)  # room for the text
+        ax.set_title(title)
+        ax.set_ylabel(y.name)
+        ax.grid()
+    bottom.set_xlabel(x.name)
+
+    fig.tight_layout()
+    plt.show()
+
+
 def best_f1_threshold(actual, probability):
     """Return the threshold with the highest F1 score."""
     f1 = [f1_score(actual, probability >= threshold) for threshold in THRESHOLDS]
