@@ -151,52 +151,114 @@ def plot_decision_regions(
     plt.show()
 
 
-def plot_error_sketch(x, y, y_pred, n=15, seed=0):  # TODO: seed: None / Int
-    """Plot a few of the data points with the predicted line and mark two errors,
-    one above and one below the line: their length (top) and their square (bottom)."""
+# where a text can go next to a point: (direction, horizontal and vertical alignment)
+TEXT_SIDES = {
+    "right": ((1, 0), "left", "center"),
+    "left": ((-1, 0), "right", "center"),
+    "above": ((0, 1), "center", "bottom"),
+    "below": ((0, -1), "center", "top"),
+}
+
+
+def find_free_side(ax, position, text, obstacles, gap=8, fontsize=9):
+    """Return the side of the position where the text is furthest away from the obstacles."""
+    scale = ax.figure.dpi / 72  # from points to pixels
+    width = 0.6 * fontsize * len(text) * scale
+    height = fontsize * scale
+
+    x, y = ax.transData.transform(position)
+    obstacles = ax.transData.transform(obstacles)
+
+    best_side, best_distance = "right", -1
+    for side, ((dx, dy), _, _) in TEXT_SIDES.items():
+        # the centre of the text if it is written on this side
+        centre_x = x + dx * (gap * scale + width / 2)
+        centre_y = y + dy * (gap * scale + height / 2)
+
+        inside = (
+            ax.bbox.x0 < centre_x - width / 2
+            and centre_x + width / 2 < ax.bbox.x1
+            and ax.bbox.y0 < centre_y - height / 2
+            and centre_y + height / 2 < ax.bbox.y1
+        )
+        if not inside:
+            continue
+
+        # how far the closest obstacle is from the text (0 if the text covers it)
+        far_x = np.maximum(np.abs(obstacles[:, 0] - centre_x) - width / 2, 0)
+        far_y = np.maximum(np.abs(obstacles[:, 1] - centre_y) - height / 2, 0)
+        distance = np.hypot(far_x, far_y).min()
+
+        if distance > best_distance:
+            best_side, best_distance = side, distance
+
+    return best_side
+
+
+def plot_error_sketch(x, y, y_pred, n=15, seed=None):
+    """Plot a few of the data points with the predicted line and mark the largest
+    and the smallest error: their length (top) and their square (bottom).
+
+    With seed=None every call shows other data points. Pass a number to always get the same plot.
+    """
     y_pred = pd.Series(y_pred, index=y.index)
     sample = x.sample(n, random_state=seed).sort_values().index
     x, y, y_pred = x[sample], y[sample], y_pred[sample]
 
     errors = y - y_pred
-    alone = ~x.duplicated(keep=False)  # no other point directly above or below
+    # no other point with the same x on the same side of the line
+    above = errors > 0
+    alone = ~pd.DataFrame({"x": x, "above": above}).duplicated(keep=False)
 
-    rising = y_pred.iloc[-1] > y_pred.iloc[0]  # whether the line goes up or not
-    marked = [errors[alone].idxmax(), errors[alone].idxmin()]  # one above, one below the line
+    marked = [
+        errors[alone].abs().idxmax(),  # the largest error
+        errors[alone].abs().idxmin(),  # the smallest error
+    ]
 
     fig, (top, bottom) = plt.subplots(2, 1, figsize=(7, 8), sharex=True)
 
     for ax, title in zip((top, bottom), ("error", "squared error")):
-
         ax.plot(x, y_pred, color="black")
         ax.scatter(x, y, zorder=3)
-
-        for i in marked:
-            error = abs(errors[i])
-            text = f"{error:.0f}" if ax is top else f"{error:.0f}² = {error ** 2:.0f}"
-            left = (errors[i] > 0) == rising  # the side where there is no line
-
-            ax.plot([x[i], x[i]], [y[i], y_pred[i]], color="red", linestyle="--")
-            ax.annotate(
-                text,
-                (
-                    x[i],
-                    (y[i] + y_pred[i]) / 2,
-                ),  # text should be written in the middle of the red line
-                xytext=(-6 if left else 6, 0),
-                textcoords="offset points",
-                ha="right" if left else "left",
-                va="center",
-                color="red",
-                fontsize=9,
-            )
         ax.margins(y=0.15)  # room for the text
         ax.set_title(title)
         ax.set_ylabel(y.name)
         ax.grid()
     bottom.set_xlabel(x.name)
-
     fig.tight_layout()
+
+    # the texts should not cover the points, the line or the red lines
+    line_x = np.linspace(x.min(), x.max(), 200)
+    line = np.column_stack([line_x, np.interp(line_x, x, y_pred)])
+    points = np.column_stack([x, y])
+    red_lines = [
+        np.column_stack([np.full(20, x[i]), np.linspace(y[i], y_pred[i], 20)]) for i in marked
+    ]
+    obstacles = np.vstack([points, line, *red_lines])
+
+    for i in marked:
+        error = round(abs(errors[i]))
+        texts = (f"{error}", f"{error}² = {error ** 2}")
+
+        middle = (x[i], (y[i] + y_pred[i]) / 2)  # the middle of the red line
+
+        # the same side in both plots: decide with the longer text
+        side = find_free_side(top, middle, texts[1], obstacles)
+        (dx, dy), ha, va = TEXT_SIDES[side]
+
+        for ax, text in zip((top, bottom), texts):
+            ax.plot([x[i], x[i]], [y[i], y_pred[i]], color="red", linestyle="--")
+            ax.annotate(
+                text,
+                middle,
+                xytext=(8 * dx, 8 * dy),
+                textcoords="offset points",
+                ha=ha,
+                va=va,
+                color="red",
+                fontsize=9,
+            )
+
     plt.show()
 
 
