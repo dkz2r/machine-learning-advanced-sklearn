@@ -330,40 +330,37 @@ f1-score: 0.42857142857142855
 Repeat the steps we have learned so far, using the iris dataset.
 This dataset consists of 150 flowers of 3 different species: setosa, versicolor and virginica. For each flower, four things are measured: sepal length, sepal width, petal length and petal width, in centimeters.
 
-The code below loads the data and creates two models: one predicts the petal width from the petal length, the other predicts whether the flower is a versicolor.
+The code below loads the data, plots it and creates a model that predicts the petal width from the petal length.
 
 ```python
 from sklearn.datasets import load_iris
-from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.linear_model import LinearRegression
 
 iris = load_iris(as_frame=True)
 
-# regression: predict the petal width from the petal length
-X0 = iris.data[["petal length (cm)"]]
+X0 = iris.data["petal length (cm)"]
 X1 = iris.data["petal width (cm)"]
-X1_linear = LinearRegression().fit(X0, X1).predict(X0)
+util.plot_data(X0, X1)
 
-# classification: is the flower a versicolor?
-features = iris.data[["sepal length (cm)", "sepal width (cm)"]]
-actual = iris.target_names[iris.target] == "versicolor"
-
-model = LogisticRegression().fit(features, actual)
-predicted = model.predict(features)
+model = LinearRegression().fit(iris.data[["petal length (cm)"]], X1)
+X1_linear = model.predict(iris.data[["petal length (cm)"]])
 ```
 
-1. Calculate the root mean squared error and mean absolute error of the regression model. How far off is the model on average when it predicts the petal width?
+1. Is this a regression or a classification task?
 
-2. For the classification model, calculate the confusion matrix, accuracy, precision, recall and F1 score. Is the accuracy a good metric to evaluate this model? Why?
+2. How would you evaluate this model? Choose a metric, calculate it and interpret the result.
 
 :::::::::::::::::::::::: hint
 
-All functions you need are in `sklearn.metrics`: `root_mean_squared_error`, `mean_absolute_error`, `confusion_matrix`, `accuracy_score`, `precision_score`, `recall_score` and `f1_score`.
+Think about what the model predicts: a number or a class? Then recall which metrics we used for this kind of task.
 
 :::::::::::::::::::::::::::::::::
 
 :::::::::::::::::::::::: solution
 
-1. The model is off by about 0.2 cm when it predicts the petal width (0.16 cm based on the MAE). The petal widths are between 0.1 and 2.5 cm, so this is a small error.
+1. This is a regression task. The model predicts a number (the petal width in cm), not a class.
+
+2. For a regression task, we need a metric that measures how far the predictions are from the actual values, for example the RMSE or the MAE. Both are fine here.
 
 ```python
 from sklearn.metrics import root_mean_squared_error, mean_absolute_error
@@ -377,7 +374,51 @@ RMSE: 0.20510316719883478
 MAE: 0.15647051371014092
 ```
 
-2. The accuracy is 0.71, which does not look bad. But only 17 of the 50 versicolor flowers are found and 33 are missed, so the recall is 0.34. When the model says "versicolor", it is right in 17 of 27 cases, so the precision is 0.63. The F1 score (0.44) reflects this, while the accuracy does not. A model that never says "versicolor" would also get an accuracy of 100 / 150 = 0.67. So the accuracy alone hides how weak the model is.
+    When we take MAE into consideration, the model is off by about 0.16 cm. The RMSE (0.21 cm) gives more weight to large errors, so we choose it if large errors are especially bad for us. The two values are close to each other, so there are no very large errors. The petal widths are between 0.1 and 2.5 cm, so this is a small error.
+
+:::::::::::::::::::::::::::::::::
+
+::::::::::::::::::::::::::::::::::::::::::::::::
+
+::::::::::::::::::::::::::::::::::::: challenge
+
+## Challenge 4: Evaluate another model
+
+We stay with the iris dataset. The code below plots two other measurements of the flowers and creates a model that predicts whether a flower is a versicolor.
+
+```python
+from sklearn.datasets import load_iris
+from sklearn.linear_model import LogisticRegression
+
+iris = load_iris(as_frame=True)
+species = iris.target_names[iris.target]
+
+F0 = iris.data["sepal length (cm)"]
+F1 = iris.data["sepal width (cm)"]
+util.plot_classes(F0, F1, species)
+
+features = iris.data[["sepal length (cm)", "sepal width (cm)"]]
+actual = species == "versicolor"
+
+model = LogisticRegression().fit(features, actual)
+predicted = model.predict(features)
+```
+
+1. Is this a regression or a classification task?
+
+2. How would you evaluate this model? Choose your metrics, calculate them and interpret the results.
+
+:::::::::::::::::::::::: hint
+
+How many of the 150 flowers are versicolor? What would the accuracy of a model be that never says "versicolor"?
+
+:::::::::::::::::::::::::::::::::
+
+:::::::::::::::::::::::: solution
+
+1. This is a classification task: the model predicts a class (versicolor or not), not a number. Do not let the name confuse you: `LogisticRegression` is a classification model.
+
+2. We look at the confusion matrix and calculate the accuracy, precision, recall and F1 score.
 
 ```python
 from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score
@@ -397,6 +438,8 @@ precision: 0.6296296296296297
 recall: 0.34
 f1-score: 0.44155844155844154
 ```
+
+    The accuracy is 0.71, which does not look bad. But only 17 of the 50 versicolor flowers are found and 33 are missed, so the recall is 0.34. When the model says "versicolor", it is right in 17 of 27 cases, so the precision is 0.63. The F1 score (0.44) reflects this, while the accuracy does not. A model that never says "versicolor" would also get an accuracy of 100 / 150 = 0.67. So the accuracy alone hides how weak the model is.
 
 :::::::::::::::::::::::::::::::::
 
