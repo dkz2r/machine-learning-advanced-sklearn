@@ -262,6 +262,16 @@ Note that scikit-learn's confusion matrix follows this schema:
 
 So the rows are the actual classes, the columns the predicted classes, each in the order negative, positive.
 
+The four metrics are calculated from these values:
+
+$$\text{accuracy} = \frac{TP + TN}{TP + TN + FP + FN}$$
+
+$$\text{precision} = \frac{TP}{TP + FP}$$
+
+$$\text{recall} = \frac{TP}{TP + FN}$$
+
+$$\text{F1 score} = 2 \cdot \frac{\text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}}$$
+
 1. Calculate accuracy, precision, recall and the F1 score by hand.
 2. Check your results with the functions from `sklearn.metrics`. These two arrays reproduce the confusion matrix above:
 
