@@ -229,6 +229,8 @@ hand-drawn line: 337.5438596491228
 linear regression: 313.0018359916963
 ```
 
+    We can say that the model is off by about 313 g on average. So the MAE is useful, since it is easy to interpret.
+
 2. The answer depends on the chosen metric: Based on the MAE, App B is better (9.0 < 10.0), based on the RMSE, App A (10.1 < 15.8) is better. App B's timing is mostly spot on, but one order was 35 minutes late. When we square the errors, this single error grows a lot and pulls the RMSE up. App A's errors are similar to each other, which makes its MAE and RMSE very close to each other.
 
     So there is no single right answer; it depends on what the large error is. If the 35 minutes were an exceptional problem on the driver's way, we do not want it to decide the whole evaluation, we look at the MAE and choose App B. If it is an error the app makes regularly, or if a long delay is not acceptable for the customers, we look at the RMSE and choose App A.
