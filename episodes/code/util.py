@@ -151,7 +151,7 @@ def plot_decision_regions(
     plt.show()
 
 
-def plot_error_sketch(x, y, y_pred, n=15, seed=0):
+def plot_error_sketch(x, y, y_pred, n=15, seed=0):  # TODO: seed: None / Int
     """Plot a few of the data points with the predicted line and mark two errors,
     one above and one below the line: their length (top) and their square (bottom)."""
     y_pred = pd.Series(y_pred, index=y.index)
