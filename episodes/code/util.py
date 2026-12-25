@@ -76,10 +76,10 @@ def plot_classification_errors(x, y, actual, predicted, slope=None, intercept=No
         default="true negative",
     )
     colors = {
-        "true positive": "tab:green",
+        "true positive": "tab:blue",
         "false positive": "tab:red",
-        "false negative": "tab:orange",
-        "true negative": "lightgray",
+        "false negative": "gold",
+        "true negative": "whitesmoke",
     }
     for name, color in colors.items():
         mask = outcome == name
@@ -120,7 +120,7 @@ def plot_decision_regions(
     labels = list(labels)
     x_name, y_name = features.columns
 
-    colors = ["sandybrown", "mediumpurple"]
+    colors = ["burlywood", "mediumpurple"]
     all_features = features
     if training_features is not None:
         all_features = pd.concat([features, training_features])
