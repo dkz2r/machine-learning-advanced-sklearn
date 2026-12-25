@@ -185,8 +185,9 @@ Squaring makes all errors positive, but it also gives more weight to larger erro
 
 :::::::::::::::::::::::: hint
 
-scikit-learn has a function for this. The name of the function you should use follows the same pattern as `mean_squared_error`:
-`mean_..._error`.
+scikit-learn already has a function for this. Have a look at the
+[regression metrics](https://scikit-learn.org/stable/api/sklearn.metrics.html#regression-metrics)
+and find the one that fits.
 
 :::::::::::::::::::::::::::::::::
 
