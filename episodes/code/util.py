@@ -110,14 +110,20 @@ def plot_decision_regions(
     threshold=0.5,
     labels=("negative", "positive"),
     training_features=None,
+    mark_errors=True,
 ):
     """Shade the regions predicted by `model` and plot the points colored by their
     actual class.
 
     If `training_features` is given, these points are drawn small and gray, so that
     only the points in `features` (the test data) stand out.
+
+    With `mark_errors`, a red circle is drawn around every misclassified point.
+    Circles that would overlap are merged into one outline.
     """
-    labels = list(labels)
+    # the labels show how many points belong to each class
+    counts = [(~np.asarray(actual)).sum(), np.asarray(actual).sum()]
+    labels = [f"{label} ({count})" for label, count in zip(labels, counts)]
     x_name, y_name = features.columns
 
     colors = ["burlywood", "mediumpurple"]
@@ -147,7 +153,48 @@ def plot_decision_regions(
         features[x_name], features[y_name], c=actual, cmap=ListedColormap(colors), edgecolor="black"
     )
 
-    display.ax_.legend(points.legend_elements()[0] + handles, labels)
+    handles = points.legend_elements()[0] + handles
+
+    if mark_errors:
+        predicted = model.predict_proba(features)[:, 1] >= threshold
+        wrong = predicted != np.asarray(actual)
+
+        # the distance (in pixels) from every place in the plot to the closest misclassified point
+        ax = display.ax_
+        xlim, ylim = ax.get_xlim(), ax.get_ylim()
+        grid_x, grid_y = np.meshgrid(np.linspace(*xlim, 400), np.linspace(*ylim, 400))
+
+        grid = ax.transData.transform(np.column_stack([grid_x.ravel(), grid_y.ravel()]))
+        wrong_points = ax.transData.transform(features[wrong].to_numpy())
+
+        distance = np.min(
+            np.hypot(
+                grid[:, None, 0] - wrong_points[None, :, 0],
+                grid[:, None, 1] - wrong_points[None, :, 1],
+            ),
+            axis=1,
+        ).reshape(grid_x.shape)
+
+        radius = 6.5 * ax.figure.dpi / 72  # from points to pixels
+
+        ax.contour(grid_x, grid_y, distance, levels=[radius], colors="red", linewidths=1)
+
+        ax.set_xlim(xlim)
+        ax.set_ylim(ylim)
+
+        circle = plt.Line2D(
+            [],
+            [],
+            marker="o",
+            linestyle="none",
+            markersize=10,
+            markerfacecolor="none",
+            markeredgecolor="red",
+        )
+        handles = handles + [circle]
+        labels = labels + [f"misclassified ({wrong.sum()})"]
+
+    display.ax_.legend(handles, labels)
     plt.show()
 
 
