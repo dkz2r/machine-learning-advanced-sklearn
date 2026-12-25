@@ -173,20 +173,11 @@ There can be multiple problems with this approach, to name a few:
 - The method will optimise towards the scoring system and may decouple from the real life expectations: *Reward Hacking* or more generally *Goodhart's law*
 - Indiscriminately testing a large amount of methods against the same benchmark may lead to a type of "overfitting" where the best method is not the best method for the problem but the best method for the data set.
 
-## Challenge 1: Can you do it?
-
-- Do gradient descent by hand on a different data set (?)
-
-:::::::::::::::::::::::: solution
-
-
-:::::::::::::::::::::::::::::::::
-
 ::::::::::::::::::::::::::::::::::::::::::::::::
 
 ::::::::::::::::::::::::::::::::::::: challenge
 
-## Challenge 2: Try a different metric
+## Challenge 1: Try a different metric
 
 Squaring makes all errors positive, but it also gives more weight to larger errors.
 
@@ -250,7 +241,7 @@ are distributed.
 
 ::::::::::::::::::::::::::::::::::::: challenge
 
-## Challenge 3: Read a confusion matrix
+## Challenge 2: Read a confusion matrix
 
 A classifier is tested on 1000 samples. This is its confusion matrix:
 
@@ -321,7 +312,7 @@ f1-score: 0.42857142857142855
 
 ::::::::::::::::::::::::::::::::::::: challenge
 
-## Challenge 4: Evaluate models on another dataset
+## Challenge 3: Evaluate models on another dataset
 
 Repeat the steps we have learned so far, using the iris dataset.
 This dataset consists of 150 flowers of 3 different species: setosa, versicolor and virginica. For each flower, four things are measured: sepal length, sepal width, petal length and petal width, in centimeters.
