@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 from sklearn.datasets import load_iris
 from matplotlib.colors import ListedColormap
+from matplotlib.patches import Patch
 from pathlib import Path
 import seaborn as sns
 from sklearn.inspection import DecisionBoundaryDisplay
@@ -53,6 +54,43 @@ def plot_data(x, y):
     plt.grid()
     plt.xlabel(x.name)
     plt.ylabel(y.name)
+    plt.show()
+
+
+# colors that stay distinguishable for color-blind readers (Okabe-Ito palette)
+GROUP_COLORS = ["#0072B2", "#009E73", "#E69F00", "#D55E00", "#CC79A7", "#56B4E9"]
+
+
+def plot_demand(demand, kind="bar", ylabel="mean demand", color=None, groups=None):
+    """Plot the demand as bars or as a line.
+
+    `demand` is a pandas Series (for example the mean demand per hour) or a DataFrame
+    with one column per group (for example working week and weekend).
+
+    `color` sets one color for everything. For bars, `groups` can name the group of
+    every bar instead (for example the season of every month): each group gets its own color.
+    """
+    few = len(demand) <= 50  # few enough values to show every single one
+
+    if kind == "bar":
+        if groups is not None:
+            group_colors = dict(zip(dict.fromkeys(groups), GROUP_COLORS))
+
+            color = [group_colors[group] for group in groups]
+
+        ax = demand.plot(kind="bar", figsize=(10, 4), rot=0, color=color)
+        ax.grid(axis="y")
+
+        if groups is not None:
+            handles = [Patch(color=c, label=name) for name, c in group_colors.items()]
+            ax.legend(handles=handles)
+    else:
+        ax = demand.plot(kind="line", figsize=(10, 4), marker="o" if few else None, color=color)
+        if few:
+            ax.set_xticks(demand.index)
+        ax.grid()
+
+    ax.set_ylabel(ylabel)
     plt.show()
 
 
