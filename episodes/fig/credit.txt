@@ -1,2 +1,4 @@
 episodes\fig\01-model-evaluation\Youngronaldfisher2.jpeg
 public domain, https://commons.wikimedia.org/wiki/File:Youngronaldfisher2.JPG
+episodes\fig\01-model-evaluation\lter_penguins.png
+Artwork by @allison_horst. Source: https://allisonhorst.github.io/palmerpenguins/articles/art.html
